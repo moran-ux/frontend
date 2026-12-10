@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch({executablePath:'/Users/moran/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell'});
+const p = await b.newPage();
+p.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0,400)));
+p.on('pageerror', e => console.log('PAGEERROR', String(e.stack||e).slice(0,800)));
+await p.goto('http://localhost:8090/', {waitUntil:'load'});
+await p.waitForTimeout(12000);
+console.log('URL', p.url());
+console.log('TEXT', (await p.evaluate(() => document.body.innerText)).slice(0,300));
+await b.close();

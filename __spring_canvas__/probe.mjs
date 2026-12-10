@@ -1,0 +1,11 @@
+import { chromium } from "../node_modules/.pnpm/playwright@1.65.2/node_modules/playwright/index.mjs";
+const b = await chromium.launch({executablePath: process.env.HOME+"/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell"});
+const p = await b.newPage();
+p.on("console", m => console.log("C:", m.type(), m.text().slice(0,300)));
+p.on("pageerror", e => console.log("PE:", String(e.stack||e).slice(0,600)));
+await p.goto("http://localhost:8090/", {waitUntil:"load"});
+await p.waitForTimeout(12000);
+console.log("URL", p.url());
+console.log("TEXT", (await p.evaluate(() => document.body.innerText)).slice(0,300));
+console.log("HAS", await p.evaluate(() => { const d=document.querySelector("ha-demo"); return d && d.shadowRoot ? d.shadowRoot.innerHTML.slice(0,300):"none"; }));
+await b.close();

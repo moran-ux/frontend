@@ -1,0 +1,13 @@
+import { chromium } from "../node_modules/.pnpm/playwright@1.65.2/node_modules/playwright/index.mjs";
+const b = await chromium.launch({executablePath: process.env.HOME+"/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell"});
+const ctx = await b.newContext({viewport:{width:1280,height:800}});
+await ctx.routeWebSocket(/.*/, ws => { ws.close(); });
+const p = await ctx.newPage();
+p.on("console", m => { if(m.type()==="error"||m.text().includes("rspack")) console.log("C:", m.type(), m.text().slice(0,300)); });
+p.on("pageerror", e => console.log("PE:", String(e.stack||e).slice(0,600)));
+await p.goto("http://14c58419c4d16d83e5233eef6ed65cc6.canvas.localhost:8090/", {waitUntil:"load"});
+await p.waitForTimeout(6000);
+console.log("OVERLAY", await p.evaluate(()=>!!document.getElementById("webpack-dev-server-client-overlay")));
+console.log("MAIN", await p.evaluate(()=>{const m=document.querySelector("ha-demo")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot; return m? m.innerHTML.length: -1}));
+console.log((await p.evaluate(()=>document.querySelector("ha-demo")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.innerHTML)).slice(0,400)); await p.screenshot({path:"__spring_canvas__/s3.png"});
+await b.close();
